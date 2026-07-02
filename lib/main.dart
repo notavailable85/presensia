@@ -1,122 +1,82 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'core/services/shared_prefs_service.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_provider.dart';
+import 'data/network/api_client.dart';
+import 'data/datasource/auth_remote_datasource.dart';
+import 'data/repository/auth_repository_impl.dart';
+import 'data/datasource/dashboard_remote_datasource.dart';
+import 'data/repository/dashboard_repository_impl.dart';
+import 'core/services/location_service.dart';
+import 'data/datasource/attendance_remote_datasource.dart';
+import 'data/repository/attendance_repository_impl.dart';
+import 'data/datasource/profile_remote_datasource.dart';
+import 'data/repository/profile_repository_impl.dart';
+import 'data/datasource/history_remote_datasource.dart';
+import 'data/repository/history_repository_impl.dart';
+import 'presentation/auth/providers/auth_provider.dart';
+import 'presentation/dashboard/providers/dashboard_provider.dart';
+import 'presentation/attendance/providers/attendance_provider.dart';
+import 'presentation/profile/providers/profile_provider.dart';
+import 'presentation/history/providers/history_provider.dart';
+import 'presentation/auth/screens/login_screen.dart';
+import 'presentation/main_navigation.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SharedPrefsService.init();
+
+  final apiClient = ApiClient();
+  final authRemoteDataSource = AuthRemoteDataSourceImpl(apiClient: apiClient);
+  final authRepository = AuthRepositoryImpl(remoteDataSource: authRemoteDataSource);
+  
+  final dashboardRemoteDataSource = DashboardRemoteDataSourceImpl(apiClient: apiClient);
+  final dashboardRepository = DashboardRepositoryImpl(remoteDataSource: dashboardRemoteDataSource);
+  
+  final locationService = LocationService();
+  final attendanceRemoteDataSource = AttendanceRemoteDataSourceImpl(apiClient: apiClient);
+  final attendanceRepository = AttendanceRepositoryImpl(remoteDataSource: attendanceRemoteDataSource);
+  
+  final profileRemoteDataSource = ProfileRemoteDataSourceImpl(apiClient: apiClient);
+  final profileRepository = ProfileRepositoryImpl(remoteDataSource: profileRemoteDataSource);
+
+  final historyRemoteDataSource = HistoryRemoteDataSourceImpl(apiClient: apiClient);
+  final historyRepository = HistoryRepositoryImpl(remoteDataSource: historyRemoteDataSource);
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider(repository: authRepository)),
+        ChangeNotifierProvider(create: (_) => DashboardProvider(repository: dashboardRepository)),
+        ChangeNotifierProvider(create: (_) => AttendanceProvider(repository: attendanceRepository, locationService: locationService)),
+        ChangeNotifierProvider(create: (_) => ProfileProvider(repository: profileRepository)),
+        ChangeNotifierProvider(create: (_) => HistoryProvider(repository: historyRepository)),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ],
+      child: const PresensiaApp(),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+class PresensiaApp extends StatelessWidget {
+  const PresensiaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+    final token = SharedPrefsService.getToken();
+
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return MaterialApp(
+          title: 'Presensia',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeProvider.themeMode,
+          home: token != null ? const MainNavigation() : const LoginScreen(),
+        );
+      },
     );
   }
 }
