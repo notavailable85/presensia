@@ -16,15 +16,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _batchIdController = TextEditingController();
-  final _trainingIdController = TextEditingController();
   final _passwordController = TextEditingController();
+  
+  String _jenisKelamin = 'L';
+  int? _selectedTrainingId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuthProvider>().fetchTrainings();
+    });
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _batchIdController.dispose();
-    _trainingIdController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -35,8 +44,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final success = await authProvider.register(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
-        batchId: int.tryParse(_batchIdController.text) ?? 0,
-        trainingId: int.tryParse(_trainingIdController.text) ?? 0,
+        jenisKelamin: _jenisKelamin,
+        batchId: int.tryParse(_batchIdController.text) ?? 1,
+        trainingId: _selectedTrainingId ?? 1,
         password: _passwordController.text,
       );
 
@@ -97,11 +107,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   validator: (value) => value!.isEmpty ? 'Batch ID is required' : null,
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: _trainingIdController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Training ID', border: OutlineInputBorder()),
-                  validator: (value) => value!.isEmpty ? 'Training ID is required' : null,
+                DropdownButtonFormField<String>(
+                  value: _jenisKelamin,
+                  decoration: const InputDecoration(labelText: 'Jenis Kelamin', border: OutlineInputBorder()),
+                  items: const [
+                    DropdownMenuItem(value: 'L', child: Text('Laki-laki')),
+                    DropdownMenuItem(value: 'P', child: Text('Perempuan')),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) setState(() => _jenisKelamin = val);
+                  },
+                ),
+                const SizedBox(height: 16),
+                Consumer<AuthProvider>(
+                  builder: (context, auth, _) {
+                    return DropdownButtonFormField<int>(
+                      value: _selectedTrainingId,
+                      decoration: const InputDecoration(labelText: 'Training', border: OutlineInputBorder()),
+                      items: auth.trainings.map<DropdownMenuItem<int>>((dynamic t) {
+                        return DropdownMenuItem<int>(
+                          value: t['id'] as int,
+                          child: Text(t['title'] as String),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedTrainingId = val);
+                      },
+                      validator: (value) => value == null ? 'Training is required' : null,
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
                 TextFormField(

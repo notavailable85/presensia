@@ -4,6 +4,7 @@ import '../../../core/widgets/glass_components.dart';
 import '../providers/profile_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/screens/login_screen.dart';
+import '../../../data/models/user_model.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -45,6 +46,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  void _showEditProfileDialog(UserModel profile) {
+    final nameController = TextEditingController(text: profile.name);
+    final emailController = TextEditingController(text: profile.email);
+    final formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Edit Profile'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                  validator: (val) => val!.isEmpty ? 'Required' : null,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: emailController,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                  validator: (val) => val!.isEmpty ? 'Required' : null,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (formKey.currentState!.validate()) {
+                  final provider = context.read<ProfileProvider>();
+                  final success = await provider.updateProfile(
+                    nameController.text.trim(),
+                    emailController.text.trim(),
+                  );
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(success ? 'Profile updated successfully' : (provider.errorMessage ?? 'Update failed')),
+                        backgroundColor: success ? Colors.green : Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GlassScaffoldBackground(
@@ -72,13 +134,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
 
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: GlassCard(
+            child: SingleChildScrollView(
+              child: Padding(
                 padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                child: GlassCard(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
               const CircleAvatar(
                 radius: 50,
                 child: Icon(Icons.person, size: 50),
@@ -90,9 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildInfoTile('Training ID', profile.trainingId?.toString() ?? '-'),
               const SizedBox(height: 32),
               ElevatedButton.icon(
-                onPressed: () {
-                  // TODO: Navigate to Edit Profile Screen
-                },
+                onPressed: () => _showEditProfileDialog(profile),
                 icon: const Icon(Icons.edit),
                 label: const Text('Edit Profile'),
               ),
@@ -109,8 +170,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ),
-      );
-    },
+      ),
+    );
+  },
       ),
       ),
     );

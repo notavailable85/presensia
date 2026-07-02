@@ -17,6 +17,18 @@ class AuthProvider extends ChangeNotifier {
   UserModel? _currentUser;
   UserModel? get currentUser => _currentUser;
 
+  List<dynamic> _trainings = [];
+  List<dynamic> get trainings => _trainings;
+
+  Future<void> fetchTrainings() async {
+    try {
+      _trainings = await repository.getTrainings();
+      notifyListeners();
+    } catch (e) {
+      // ignore errors
+    }
+  }
+
   Future<bool> login(String email, String password) async {
     _isLoading = true;
     _errorMessage = null;
@@ -39,6 +51,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> register({
     required String name,
     required String email,
+    required String jenisKelamin,
     required int batchId,
     required int trainingId,
     required String password,
@@ -51,6 +64,7 @@ class AuthProvider extends ChangeNotifier {
       final data = {
         'name': name,
         'email': email,
+        'jenis_kelamin': jenisKelamin,
         'batch_id': batchId,
         'training_id': trainingId,
         'password': password,

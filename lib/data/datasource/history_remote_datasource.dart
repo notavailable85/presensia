@@ -34,7 +34,7 @@ class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
   @override
   Future<void> deleteAttendance(int id) async {
     try {
-      final response = await apiClient.dio.delete('${ApiConstants.deleteAbsen}?id=$id');
+      final response = await apiClient.dio.delete('${ApiConstants.deleteAbsen}/$id');
       final apiResponse = ApiResponse.fromJson(response.data, null);
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception(apiResponse.message);

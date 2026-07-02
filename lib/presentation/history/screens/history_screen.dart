@@ -138,7 +138,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 16),
             const Text('Location', style: TextStyle(color: Colors.grey, fontSize: 12)),
-            Text('${absen.checkInLat ?? '-'}, ${absen.checkInLng ?? '-'}', style: const TextStyle(fontSize: 12)),
+            Text(absen.checkInAddress ?? absen.checkInLocation ?? '${absen.checkInLat ?? '-'}, ${absen.checkInLng ?? '-'}', style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,

@@ -18,7 +18,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> logout() {
+  Future<void> logout() async {
     return remoteDataSource.logout();
+  }
+
+  @override
+  Future<List<dynamic>> getTrainings() async {
+    return remoteDataSource.getTrainings();
   }
 }

@@ -7,6 +7,7 @@ import '../network/api_client.dart';
 abstract class AuthRemoteDataSource {
   Future<AuthData> login(String email, String password);
   Future<AuthData> register(Map<String, dynamic> data);
+  Future<List<dynamic>> getTrainings();
   Future<void> logout();
 }
 
@@ -61,6 +62,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       await apiClient.dio.post(ApiConstants.logout);
     } catch (e) {
       // Ignore logout errors
+    }
+  }
+
+  @override
+  Future<List<dynamic>> getTrainings() async {
+    try {
+      final response = await apiClient.dio.get('/trainings');
+      return response.data['data'] as List<dynamic>;
+    } catch (e) {
+      return [];
     }
   }
 }
